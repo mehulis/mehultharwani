@@ -1,0 +1,360 @@
+import { useState, useEffect, useRef } from "react";
+
+const structures = [
+  {
+    id: "pantheon",
+    ancient: {
+      name: "The Pantheon",
+      era: "125 AD · Rome",
+      icon: "⬭",
+      desc: "A perfect sphere inscribed within its walls. The oculus — a 9m open eye in the dome — manages thermals, light, and the psychological passage of time.",
+      tags: ["Compression dome", "Oculus ventilation", "Unreinforced concrete"],
+      color: "#C8A96E",
+    },
+    future: {
+      name: "Lunar Habitat Dome",
+      era: "2040s · Moon",
+      icon: "🌐",
+      desc: "Pressurized geodesic domes on the lunar surface use the same compressive geometry as the Pantheon — no tensile stress points for micrometeorite vulnerability.",
+      tags: ["Regolith printing", "Pressure vessel", "Radiation shielding"],
+      color: "#4FC3F7",
+    },
+    bridge: "Both solve the same problem: enclose maximum volume with minimum material under extreme load. The Pantheon uses Roman pozzolana; lunar domes use 3D-printed regolith.",
+    symbol: "DOME",
+  },
+  {
+    id: "aqueduct",
+    ancient: {
+      name: "Roman Aqueducts",
+      era: "312 BC · Roman Empire",
+      icon: "⌒",
+      desc: "800 km of gravity-fed channels delivering 1 million cubic meters of water daily. Precision gradients of 1:4800 maintained flow without pumps for centuries.",
+      tags: ["Gravity flow", "Arch redundancy", "Gradient engineering"],
+      color: "#C8A96E",
+    },
+    future: {
+      name: "Space Station Life Support",
+      era: "2020s–∞ · Orbit",
+      icon: "💧",
+      desc: "The ISS ECLSS recycles 93% of water through multi-stage filtration. Like aqueducts, it relies on closed-loop flow management — but replaces gravity with centrifugal force.",
+      tags: ["Closed-loop recycling", "Zero-g fluid dynamics", "Redundant pathways"],
+      color: "#4FC3F7",
+    },
+    bridge: "Both are flow management systems at civilizational scale. Aqueducts enabled cities of 1M people; ECLSS enables permanent human presence beyond Earth.",
+    symbol: "FLOW",
+  },
+  {
+    id: "pyramid",
+    ancient: {
+      name: "Egyptian Pyramids",
+      era: "2560 BC · Giza",
+      icon: "△",
+      desc: "Oriented to within 0.05° of true north using stellar navigation. The King's Chamber shafts align with Orion's Belt and Thuban — cosmic anchors built in stone.",
+      tags: ["Stellar orientation", "Mass dampening", "Internal chambers"],
+      color: "#C8A96E",
+    },
+    future: {
+      name: "Deep Space Navigation",
+      era: "2030s · Solar System",
+      icon: "✦",
+      desc: "Pulsar-based navigation (XNAV) uses millisecond pulsar timing as cosmic GPS — the same principle of fixed stellar reference points the Egyptians mastered.",
+      tags: ["Pulsar timing", "Inertial navigation", "Stellar cartography"],
+      color: "#4FC3F7",
+    },
+    bridge: "Four millennia apart, both systems use the stars as a fixed coordinate system. The Egyptians chiseled alignments in granite; we encode them in flight computer firmware.",
+    symbol: "ORIENT",
+  },
+  {
+    id: "colosseum",
+    ancient: {
+      name: "The Colosseum",
+      era: "80 AD · Rome",
+      icon: "◎",
+      desc: "80 arched entrances allowed 50,000 people to evacuate in minutes. Retractable velarium shade sail, underground hypogeum lifts, and modular seating — a systems-engineered crowd machine.",
+      tags: ["Mass egress design", "Modular structure", "Climate management"],
+      color: "#C8A96E",
+    },
+    future: {
+      name: "Mars Colony Hub",
+      era: "2060s · Mars",
+      icon: "🔴",
+      desc: "Mars base designs use concentric ring habitats with independent pressure seals — directly mirroring the Colosseum's vaulted annular corridors for emergency compartmentalization.",
+      tags: ["Pressure zoning", "Redundant egress", "Ring topology"],
+      color: "#4FC3F7",
+    },
+    bridge: "The Colosseum's vomitoria (exit tunnels) solved crowd flow under panic. Mars habitats solve depressurization flow under emergency. Same topology, different fluid.",
+    symbol: "RINGS",
+  },
+  {
+    id: "stonehenge",
+    ancient: {
+      name: "Stonehenge",
+      era: "3000–1500 BC · Wiltshire",
+      icon: "⬦",
+      desc: "A precision astronomical calendar. Trilithon alignments capture solstice sunrise to within seconds — encoding an understanding of Earth's axial tilt in 25-ton stones.",
+      tags: ["Solar alignment", "Acoustic resonance", "Long-distance transport"],
+      color: "#C8A96E",
+    },
+    future: {
+      name: "Space Telescope Arrays",
+      era: "2020s–∞ · L2 Orbit",
+      icon: "🔭",
+      desc: "The James Webb Space Telescope's sunshield must maintain precise solar orientation — just as Stonehenge's bluestones track the sun. Both are instruments of cosmic time.",
+      tags: ["Solar orientation", "Thermal management", "Precision alignment"],
+      color: "#4FC3F7",
+    },
+    bridge: "Both are precision instruments for reading the cosmos. Stonehenge encodes the calendar in stone geometry; JWST encodes it in beryllium mirror angles and orbital mechanics.",
+    symbol: "ALIGN",
+  },
+];
+
+const SymbolSVG = ({ symbol, color, size = 48 }) => {
+  const s = size;
+  const c = color;
+  if (symbol === "DOME")
+    return (
+      <svg width={s} height={s} viewBox="0 0 48 48">
+        <path d="M6 34 Q24 6 42 34" stroke={c} strokeWidth="2" fill="none" />
+        <line x1="6" y1="34" x2="42" y2="34" stroke={c} strokeWidth="2" />
+        <circle cx="24" cy="20" r="3" fill={c} opacity="0.6" />
+        <line x1="24" y1="6" x2="24" y2="20" stroke={c} strokeWidth="1" strokeDasharray="2 2" />
+      </svg>
+    );
+  if (symbol === "FLOW")
+    return (
+      <svg width={s} height={s} viewBox="0 0 48 48">
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${8 + i * 10} 10 Q${12 + i * 10} 24 ${8 + i * 10} 38`} stroke={c} strokeWidth="1.5" fill="none" opacity={1 - i * 0.18} />
+        ))}
+        <path d="M4 24 Q24 18 44 24" stroke={c} strokeWidth="2" fill="none" />
+      </svg>
+    );
+  if (symbol === "ORIENT")
+    return (
+      <svg width={s} height={s} viewBox="0 0 48 48">
+        <polygon points="24,4 44,44 24,36 4,44" stroke={c} strokeWidth="2" fill="none" />
+        <line x1="24" y1="4" x2="24" y2="36" stroke={c} strokeWidth="1" strokeDasharray="3 2" />
+        <circle cx="24" cy="4" r="2" fill={c} />
+      </svg>
+    );
+  if (symbol === "RINGS")
+    return (
+      <svg width={s} height={s} viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" stroke={c} strokeWidth="1.5" fill="none" />
+        <circle cx="24" cy="24" r="13" stroke={c} strokeWidth="1.5" fill="none" />
+        <circle cx="24" cy="24" r="6" stroke={c} strokeWidth="1.5" fill="none" />
+        <circle cx="24" cy="24" r="2" fill={c} />
+      </svg>
+    );
+  if (symbol === "ALIGN")
+    return (
+      <svg width={s} height={s} viewBox="0 0 48 48">
+        <line x1="24" y1="4" x2="24" y2="44" stroke={c} strokeWidth="1.5" />
+        <line x1="4" y1="24" x2="44" y2="24" stroke={c} strokeWidth="1.5" />
+        {[[24, 4], [44, 24], [24, 44], [4, 24]].map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="3" fill={c} />
+        ))}
+        <circle cx="24" cy="24" r="6" stroke={c} strokeWidth="1.5" fill="none" />
+      </svg>
+    );
+  return null;
+};
+
+export default function App() {
+  const [active, setActive] = useState(0);
+  const [side, setSide] = useState(null);
+  const [animKey, setAnimKey] = useState(0);
+
+  const s = structures[active];
+
+  useEffect(() => {
+    setSide(null);
+    setAnimKey((k) => k + 1);
+  }, [active]);
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "radial-gradient(ellipse at 30% 20%, #1a1208 0%, #0a0a0f 60%, #080814 100%)",
+      fontFamily: "'Georgia', 'Times New Roman', serif",
+      color: "#e8dcc8",
+      overflowX: "hidden",
+      position: "relative",
+    }}>
+
+      {/* Starfield */}
+      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }}>
+        {Array.from({ length: 60 }).map((_, i) => (
+          <div key={i} style={{
+            position: "absolute",
+            left: `${(i * 137.5) % 100}%`,
+            top: `${(i * 97.3) % 100}%`,
+            width: i % 7 === 0 ? "2px" : "1px",
+            height: i % 7 === 0 ? "2px" : "1px",
+            background: "#fff",
+            borderRadius: "50%",
+            opacity: 0.15 + (i % 5) * 0.1,
+            animation: `twinkle ${2 + (i % 4)}s ease-in-out infinite`,
+            animationDelay: `${(i * 0.3) % 4}s`,
+          }} />
+        ))}
+      </div>
+
+      <style>{`
+        @keyframes twinkle { 0%,100%{opacity:0.1} 50%{opacity:0.6} }
+        @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
+        @keyframes slideIn { from{opacity:0;transform:translateX(-12px)} to{opacity:1;transform:none} }
+        @keyframes glow { 0%,100%{box-shadow:0 0 12px #C8A96E30} 50%{box-shadow:0 0 32px #C8A96E60} }
+        .card-hover { transition: all 0.3s ease; cursor: pointer; }
+        .card-hover:hover { transform: translateY(-3px); }
+        .tag { display:inline-block; padding:2px 10px; border-radius:20px; font-size:11px; letter-spacing:0.08em; margin:3px 3px 3px 0; font-family:monospace; }
+        * { box-sizing: border-box; }
+      `}</style>
+
+      {/* Header */}
+      <div style={{ position: "relative", zIndex: 2, textAlign: "center", paddingTop: "36px", paddingBottom: "8px" }}>
+        <div style={{ fontSize: "11px", letterSpacing: "0.35em", color: "#C8A96E", opacity: 0.7, marginBottom: "8px", fontFamily: "monospace" }}>
+          ARCHITECTURAL ECHOES ACROSS TIME
+        </div>
+        <h1 style={{ fontSize: "clamp(22px,4vw,38px)", fontWeight: "normal", letterSpacing: "0.06em", margin: 0, color: "#f0e6d0" }}>
+          Stone & Stars
+        </h1>
+        <div style={{ fontSize: "13px", color: "#9e8e70", marginTop: "6px", letterSpacing: "0.12em" }}>
+          Ancient wisdom · Future worlds
+        </div>
+      </div>
+
+      {/* Nav */}
+      <div style={{
+        position: "relative", zIndex: 2,
+        display: "flex", justifyContent: "center", gap: "6px",
+        padding: "24px 16px 8px", flexWrap: "wrap",
+      }}>
+        {structures.map((st, i) => (
+          <button key={st.id} onClick={() => setActive(i)} style={{
+            background: active === i ? "rgba(200,169,110,0.18)" : "rgba(255,255,255,0.04)",
+            border: active === i ? "1px solid #C8A96E" : "1px solid rgba(255,255,255,0.1)",
+            color: active === i ? "#C8A96E" : "#9e8e70",
+            borderRadius: "4px",
+            padding: "7px 16px",
+            fontSize: "11px",
+            letterSpacing: "0.18em",
+            fontFamily: "monospace",
+            cursor: "pointer",
+            transition: "all 0.25s",
+            animation: active === i ? "glow 2.5s ease-in-out infinite" : "none",
+          }}>
+            {st.symbol}
+          </button>
+        ))}
+      </div>
+
+      {/* Main Content */}
+      <div key={animKey} style={{
+        position: "relative", zIndex: 2,
+        maxWidth: "960px", margin: "0 auto",
+        padding: "16px 20px 40px",
+        animation: "fadeUp 0.5s ease both",
+      }}>
+        {/* Cards Grid */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 72px 1fr", alignItems: "stretch" }}>
+
+          {/* Ancient Card */}
+          <div className="card-hover" onClick={() => setSide(side === "ancient" ? null : "ancient")} style={{
+            background: side === "ancient" ? "rgba(200,169,110,0.12)" : "rgba(200,169,110,0.05)",
+            border: `1px solid ${side === "ancient" ? "#C8A96E" : "rgba(200,169,110,0.2)"}`,
+            borderRadius: "12px 0 0 12px",
+            padding: "28px 24px",
+            transition: "all 0.3s",
+          }}>
+            <div style={{ fontSize: "10px", letterSpacing: "0.3em", color: "#C8A96E", opacity: 0.6, marginBottom: "12px", fontFamily: "monospace" }}>ANCIENT</div>
+            <SymbolSVG symbol={s.symbol} color="#C8A96E" size={42} />
+            <h2 style={{ fontSize: "22px", fontWeight: "normal", margin: "14px 0 4px", color: "#f0e0b8" }}>{s.ancient.name}</h2>
+            <div style={{ fontSize: "11px", color: "#C8A96E", opacity: 0.7, letterSpacing: "0.15em", fontFamily: "monospace", marginBottom: "14px" }}>{s.ancient.era}</div>
+            <p style={{ fontSize: "14px", lineHeight: "1.75", color: "#c8b898", margin: "0 0 16px" }}>{s.ancient.desc}</p>
+            <div>
+              {s.ancient.tags.map((t) => (
+                <span key={t} className="tag" style={{ background: "rgba(200,169,110,0.12)", color: "#C8A96E", border: "1px solid rgba(200,169,110,0.25)" }}>{t}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Bridge Divider */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px 0" }}>
+            <div style={{ width: "1px", flex: 1, background: "linear-gradient(to bottom, transparent, #C8A96E44, #4FC3F744, transparent)" }} />
+            <div style={{
+              width: "44px", height: "44px",
+              border: "1px solid rgba(200,169,110,0.4)",
+              borderRadius: "50%",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              background: "rgba(10,10,20,0.9)",
+              fontSize: "16px", flexShrink: 0,
+              boxShadow: "0 0 20px rgba(200,169,110,0.15)",
+            }}>∞</div>
+            <div style={{ width: "1px", flex: 1, background: "linear-gradient(to bottom, transparent, #4FC3F744, #C8A96E44, transparent)" }} />
+          </div>
+
+          {/* Future Card */}
+          <div className="card-hover" onClick={() => setSide(side === "future" ? null : "future")} style={{
+            background: side === "future" ? "rgba(79,195,247,0.1)" : "rgba(79,195,247,0.04)",
+            border: `1px solid ${side === "future" ? "#4FC3F7" : "rgba(79,195,247,0.18)"}`,
+            borderRadius: "0 12px 12px 0",
+            padding: "28px 24px",
+            transition: "all 0.3s",
+          }}>
+            <div style={{ fontSize: "10px", letterSpacing: "0.3em", color: "#4FC3F7", opacity: 0.6, marginBottom: "12px", fontFamily: "monospace" }}>FUTURE</div>
+            <SymbolSVG symbol={s.symbol} color="#4FC3F7" size={42} />
+            <h2 style={{ fontSize: "22px", fontWeight: "normal", margin: "14px 0 4px", color: "#d0eaf8" }}>{s.future.name}</h2>
+            <div style={{ fontSize: "11px", color: "#4FC3F7", opacity: 0.7, letterSpacing: "0.15em", fontFamily: "monospace", marginBottom: "14px" }}>{s.future.era}</div>
+            <p style={{ fontSize: "14px", lineHeight: "1.75", color: "#a8c8d8", margin: "0 0 16px" }}>{s.future.desc}</p>
+            <div>
+              {s.future.tags.map((t) => (
+                <span key={t} className="tag" style={{ background: "rgba(79,195,247,0.1)", color: "#4FC3F7", border: "1px solid rgba(79,195,247,0.22)" }}>{t}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Bridge Insight */}
+        <div style={{
+          marginTop: "20px",
+          background: "rgba(255,255,255,0.03)",
+          border: "1px solid rgba(255,255,255,0.08)",
+          borderRadius: "10px",
+          padding: "20px 28px",
+          display: "flex", gap: "16px", alignItems: "flex-start",
+          animation: "slideIn 0.5s ease 0.2s both",
+        }}>
+          <div style={{ fontSize: "22px", opacity: 0.5, flexShrink: 0, marginTop: "2px" }}>⟷</div>
+          <div>
+            <div style={{ fontSize: "10px", letterSpacing: "0.3em", color: "#9e8e70", fontFamily: "monospace", marginBottom: "8px" }}>THE BRIDGE</div>
+            <p style={{ fontSize: "14px", lineHeight: "1.8", color: "#c0b090", margin: 0, fontStyle: "italic" }}>{s.bridge}</p>
+          </div>
+        </div>
+
+        {/* Timeline */}
+        <div style={{ marginTop: "28px", position: "relative", padding: "12px 0" }}>
+          <div style={{ height: "1px", background: "linear-gradient(to right, transparent, rgba(200,169,110,0.3) 20%, rgba(79,195,247,0.3) 80%, transparent)" }} />
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: "10px" }}>
+            {[
+              { y: "3000 BC", l: "Stonehenge begins" },
+              { y: "80 AD", l: "Colosseum opens" },
+              { y: "1440s", l: "Renaissance domes" },
+              { y: "1960s", l: "Space age" },
+              { y: "2060s", l: "Mars colonies" },
+            ].map(({ y, l }) => (
+              <div key={y} style={{ textAlign: "center", fontSize: "10px", fontFamily: "monospace", opacity: 0.45 }}>
+                <div style={{ color: "#C8A96E" }}>{y}</div>
+                <div style={{ color: "#9e8e70", marginTop: "2px", maxWidth: "70px", lineHeight: "1.3" }}>{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ textAlign: "center", marginTop: "16px", fontSize: "11px", color: "#6a5e4a", letterSpacing: "0.12em", fontFamily: "monospace" }}>
+          tap either panel to highlight · use nav above to explore all 5 structures
+        </div>
+      </div>
+    </div>
+  );
+}
